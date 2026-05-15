@@ -1,68 +1,134 @@
 ## ADDED Requirements
 
-### Requirement: Role-based access control
-The system SHALL enforce role-based permissions for student, teacher, and parent roles.
+### Requirement: 用户角色定义
 
-#### Scenario: Student permissions
-- **WHEN** student logs in
-- **THEN** they can view assigned tasks, listen to audio, answer questions, and view their own records
+系统 SHALL 支持三种用户角色：学生、老师、家长。
 
-#### Scenario: Teacher permissions
-- **WHEN** teacher logs in
-- **THEN** they can upload files, review questions, generate audio, manage tasks, and view student records
+#### Scenario: 学生角色
 
-#### Scenario: Parent permissions
-- **WHEN** parent logs in
-- **THEN** they can upload files, review questions, generate audio, view their child's records
+- **WHEN** 用户注册时选择"学生"角色
+- **THEN** 系统创建学生账号，分配学生权限
 
-### Requirement: Data access isolation
-The system SHALL restrict data access based on relationships.
+#### Scenario: 老师角色
 
-#### Scenario: Student sees own data only
-- **WHEN** student queries their records
-- **THEN** system only returns records belonging to that student
+- **WHEN** 用户注册时选择"老师"角色
+- **THEN** 系统创建老师账号，分配教师权限
 
-#### Scenario: Teacher sees assigned students
-- **WHEN** teacher queries student records
-- **THEN** system only returns records for students assigned to that teacher
+#### Scenario: 家长角色
 
-#### Scenario: Parent sees linked children only
-- **WHEN** parent queries student records
-- **THEN** system only returns records for children linked to that parent
+- **WHEN** 用户注册时选择"家长"角色
+- **THEN** 系统创建家长账号，分配家长权限
 
-### Requirement: Operation authorization
-The system SHALL verify permissions before allowing operations.
+### Requirement: 角色权限控制
 
-#### Scenario: Upload authorization
-- **WHEN** user attempts to upload a file
-- **THEN** system verifies user has teacher or parent role before allowing
+系统 SHALL 根据用户角色控制功能访问权限。
 
-#### Scenario: Review authorization
-- **WHEN** user attempts to review questions
-- **THEN** system verifies user has teacher or parent role
+#### Scenario: 学生权限
 
-#### Scenario: Audio generation authorization
-- **WHEN** user requests audio generation
-- **THEN** system verifies user has teacher or parent role
+- **WHEN** 学生登录系统
+- **THEN** 学生只能：查看任务列表、听题、作答、查看自己的答题记录
 
-### Requirement: Student-teacher-parent relationship management
-The system SHALL manage relationships between users.
+#### Scenario: 老师权限
 
-#### Scenario: Teacher assigns student
-- **WHEN** teacher creates a practice task for a student
-- **THEN** system establishes a teacher-student relationship for that task
+- **WHEN** 老师登录系统
+- **THEN** 老师可以：上传试卷、校对题目、生成音频、发布任务、查看学生答题记录、导出音频、删除任务
 
-#### Scenario: Parent links to child
-- **WHEN** parent registers
-- **THEN** system allows linking to one or more student accounts
+#### Scenario: 家长权限
 
-### Requirement: Data deletion rights
-The system SHALL support data deletion for privacy compliance.
+- **WHEN** 家长登录系统
+- **THEN** 家长可以：上传试卷、校对题目、生成音频、查看孩子答题记录、导出音频、删除任务
 
-#### Scenario: Teacher deletes task
-- **WHEN** teacher deletes a task
-- **THEN** system removes task data, associated audio, and answer records
+#### Scenario: 学生尝试上传试卷
 
-#### Scenario: Parent requests child data deletion
-- **WHEN** parent requests deletion of child's data
-- **THEN** system removes all associated records after confirmation
+- **WHEN** 学生尝试访问上传试卷功能
+- **THEN** 系统拒绝访问，提示"您没有上传试卷的权限"
+
+#### Scenario: 学生尝试校对题目
+
+- **WHEN** 学生尝试访问校对功能
+- **THEN** 系统拒绝访问，提示"您没有校对题目的权限"
+
+### Requirement: 数据访问隔离
+
+系统 SHALL 确保用户只能访问自己有权访问的数据。
+
+#### Scenario: 学生只能查看自己的数据
+
+- **WHEN** 学生 A 尝试查看学生 B 的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+#### Scenario: 老师只能查看自己班级的数据
+
+- **WHEN** 老师 A 尝试查看老师 B 班级学生的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+#### Scenario: 家长只能查看自己孩子的数据
+
+- **WHEN** 家长 A 尝试查看家长 B 的孩子的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+### Requirement: 未成年人数据保护
+
+系统 SHALL 对未成年人数据实施特殊保护。
+
+#### Scenario: 最小化采集
+
+- **WHEN** 系统采集学生数据
+- **THEN** 只采集必要的学习数据（答题记录、播放记录），不采集个人敏感信息
+
+#### Scenario: 加密存储
+
+- **WHEN** 系统存储学生个人信息
+- **THEN** 个人信息加密存储，音频文件访问需要鉴权
+
+#### Scenario: 数据删除
+
+- **WHEN** 老师或家长请求删除学生数据
+- **THEN** 系统删除相关数据，记录删除日志
+
+### Requirement: 审计日志
+
+系统 SHALL 记录所有敏感操作的审计日志。
+
+#### Scenario: 记录数据访问
+
+- **WHEN** 用户访问学生数据
+- **THEN** 系统记录日志：访问人、访问时间、访问的数据类型、访问的数据 ID
+
+#### Scenario: 记录数据修改
+
+- **WHEN** 用户修改学生数据
+- **THEN** 系统记录日志：修改人、修改时间、修改的数据类型、修改前内容、修改后内容
+
+#### Scenario: 记录数据删除
+
+- **WHEN** 用户删除学生数据
+- **THEN** 系统记录日志：删除人、删除时间、删除的数据类型、删除的数据 ID
+
+### Requirement: 家长与学生绑定
+
+系统 SHALL 支持家长与学生建立绑定关系。
+
+#### Scenario: 家长绑定学生
+
+- **WHEN** 家长输入学生的学号或邀请码
+- **THEN** 系统建立家长与学生的绑定关系，家长可以查看该学生的数据
+
+#### Scenario: 解除绑定
+
+- **WHEN** 家长或老师解除家长与学生的绑定关系
+- **THEN** 系统解除绑定，家长不再能查看该学生的数据
+
+### Requirement: 老师与班级绑定
+
+系统 SHALL 支持老师与班级建立绑定关系。
+
+#### Scenario: 老师绑定班级
+
+- **WHEN** 老师创建或加入一个班级
+- **THEN** 系统建立老师与班级的绑定关系，老师可以管理该班级的学生和试卷
+
+#### Scenario: 老师发布任务给班级
+
+- **WHEN** 老师将一份试卷发布给某个班级
+- **THEN** 系统将该试卷推送给班级所有学生

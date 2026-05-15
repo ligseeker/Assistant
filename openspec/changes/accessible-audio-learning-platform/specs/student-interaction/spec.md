@@ -1,83 +1,143 @@
 ## ADDED Requirements
 
-### Requirement: Student task list
-The system SHALL display available practice tasks for the student.
+### Requirement: 学生任务列表
 
-#### Scenario: View task list
-- **WHEN** student logs in
-- **THEN** system shows list of assigned practices with status (pending, in-progress, completed)
+系统 SHALL 为学生显示待完成的任务列表。
 
-#### Scenario: Resume incomplete task
-- **WHEN** student selects an in-progress task
-- **THEN** system resumes from the last answered question
+#### Scenario: 查看任务列表
 
-### Requirement: Question-by-question navigation
-The system SHALL allow students to navigate between questions.
+- **WHEN** 学生登录后进入任务列表页面
+- **THEN** 系统显示所有已发布给该学生的试卷任务，包含试卷名称、学科、题目数量、完成状态
 
-#### Scenario: Next question
-- **WHEN** student presses N or clicks next
-- **THEN** system advances to the next question and plays its audio
+#### Scenario: 继续未完成任务
 
-#### Scenario: Previous question
-- **WHEN** student presses P or clicks previous
-- **THEN** system goes back to the previous question and plays its audio
+- **WHEN** 学生点击一个未完成的任务
+- **THEN** 系统从上次离开的题目继续，恢复播放进度和已作答状态
 
-#### Scenario: Current question indicator
-- **WHEN** student is on any question
-- **THEN** system announces "第 X 题，共 Y 题" via audio and visual display
+### Requirement: 题目音频播放
 
-### Requirement: Answer input by question type
-The system SHALL support appropriate answer input for each question type.
+系统 SHALL 支持学生播放当前题目的音频。
 
-#### Scenario: Single choice answer
-- **WHEN** student presses A/B/C/D key
-- **THEN** system selects that option and confirms "你选择了 X"
+#### Scenario: 播放当前题目
 
-#### Scenario: Multiple choice answer
-- **WHEN** student presses A/B/C/D keys for multiple choice
-- **THEN** system toggles each selected option
+- **WHEN** 学生进入某份试卷，点击"播放"按钮或按空格键
+- **THEN** 系统播放当前题目的音频
 
-#### Scenario: Fill-in-the-blank answer
-- **WHEN** student types text answer
-- **THEN** system accepts input and reads back "你的答案是 X"
+#### Scenario: 暂停播放
 
-#### Scenario: Answer confirmation
-- **WHEN** student presses Enter to confirm
-- **THEN** system saves the answer and moves to next question
+- **WHEN** 学生在音频播放过程中点击"暂停"按钮或按空格键
+- **THEN** 系统暂停音频播放
 
-### Requirement: Keyboard accessibility
-The system SHALL support full keyboard operation for all student functions.
+#### Scenario: 重复播放当前题目
 
-#### Scenario: All controls keyboard accessible
-- **WHEN** student uses only keyboard
-- **THEN** all functions (play, pause, navigate, answer, submit) are accessible
+- **WHEN** 学生点击"重复本题"按钮或按 R 键
+- **THEN** 系统重新播放当前题目的音频
 
-#### Scenario: Focus management
-- **WHEN** student navigates with Tab key
-- **THEN** focus moves logically through interactive elements with visible focus indicator
+### Requirement: 题目导航
 
-#### Scenario: Skip navigation
-- **WHEN** student presses skip key K
-- **THEN** system records the skip and moves to next question
+系统 SHALL 支持学生在题目之间导航。
 
-### Requirement: Screen reader compatibility
-The system SHALL work with NVDA, JAWS, and other screen readers.
+#### Scenario: 下一题
 
-#### Scenario: ARIA labels on controls
-- **WHEN** screen reader encounters a control
-- **THEN** it announces the control's purpose (e.g., "播放第 1 题按钮")
+- **WHEN** 学生点击"下一题"按钮或按 N 键
+- **THEN** 系统切换到下一道题，停止当前音频播放
 
-#### Scenario: Live region updates
-- **WHEN** question changes or answer is confirmed
-- **THEN** screen reader announces the update via ARIA live region
+#### Scenario: 上一题
 
-### Requirement: Exam mode isolation
-The system SHALL prevent answer leakage in exam mode.
+- **WHEN** 学生点击"上一题"按钮或按 P 键
+- **THEN** 系统切换到上一道题，停止当前音频播放
 
-#### Scenario: No answer display in exam mode
-- **WHEN** student is in exam/practice mode
-- **THEN** system does not display or read answers, explanations, or hints
+#### Scenario: 已经是第一题
 
-#### Scenario: Mode indicator
-- **WHEN** student enters a task
-- **THEN** system clearly announces whether it is exam mode or learning mode
+- **WHEN** 学生在第一题时点击"上一题"按钮
+- **THEN** 系统提示"已经是第一题"
+
+#### Scenario: 已经是最后一题
+
+- **WHEN** 学生在最后一题时点击"下一题"按钮
+- **THEN** 系统提示"已经是最后一题"
+
+### Requirement: 学生作答
+
+系统 SHALL 支持学生对题目进行作答。
+
+#### Scenario: 选择题作答
+
+- **WHEN** 学生按 A 键或点击选项 A 按钮
+- **THEN** 系统记录学生选择了 A，语音提示"你选择了 A"
+
+#### Scenario: 确认答案
+
+- **WHEN** 学生按 Enter 键或点击"确认答案"按钮
+- **THEN** 系统保存学生的答案，语音提示"答案已保存"
+
+#### Scenario: 填空题作答
+
+- **WHEN** 学生在填空题的输入框中输入答案
+- **THEN** 系统记录学生输入的内容，支持文本输入
+
+#### Scenario: 判断题作答
+
+- **WHEN** 学生点击"正确"或"错误"按钮
+- **THEN** 系统记录学生的选择，语音提示"你选择了正确/错误"
+
+### Requirement: 做题模式不泄露答案
+
+系统 SHALL 确保在做题模式下不泄露答案、解析或解题提示。
+
+#### Scenario: 隐藏答案
+
+- **WHEN** 学生在做题模式下听题
+- **THEN** 系统只播放题目内容，不播放答案、解析或解题提示
+
+#### Scenario: 检测到答案泄露风险
+
+- **WHEN** 风险检查 Agent 检测到听题稿中可能包含答案内容
+- **THEN** 系统生成风险标记，阻止该题发布，直到人工确认听题稿不包含答案
+
+### Requirement: 跳过和标记
+
+系统 SHALL 支持学生跳过题目和标记不会。
+
+#### Scenario: 跳过题目
+
+- **WHEN** 学生点击"跳过"按钮或按 K 键
+- **THEN** 系统记录该题被跳过，自动切换到下一题
+
+#### Scenario: 标记不会
+
+- **WHEN** 学生点击"标记不会"按钮或按 M 键
+- **THEN** 系统记录该题被标记为不会，语音提示"已标记为不会"
+
+### Requirement: 提交试卷
+
+系统 SHALL 支持学生提交试卷。
+
+#### Scenario: 提交试卷
+
+- **WHEN** 学生点击"提交试卷"按钮或按 Ctrl+Enter 键
+- **THEN** 系统保存所有答案，记录提交时间，提示"试卷已提交"
+
+#### Scenario: 有未答题目时提交
+
+- **WHEN** 学生尝试提交一份仍有未答题目的试卷
+- **THEN** 系统提示"还有 X 道题未作答，是否确认提交？"
+
+### Requirement: 学生端无障碍
+
+系统 SHALL 确保学生端页面支持键盘操作和屏幕阅读器。
+
+#### Scenario: 键盘操作
+
+- **WHEN** 学生使用键盘操作学生端页面
+- **THEN** 所有功能都可以通过键盘快捷键完成（空格播放/暂停、R 重复、N 下一题、P 上一题、A/B/C/D 选择、Enter 确认、K 跳过、M 标记不会）
+
+#### Scenario: 屏幕阅读器兼容
+
+- **WHEN** 学生使用屏幕阅读器访问学生端页面
+- **THEN** 屏幕阅读器正确朗读题目内容、选项、操作按钮和状态反馈
+
+#### Scenario: 语音反馈
+
+- **WHEN** 学生进行操作（如选择答案、切换题目）
+- **THEN** 系统提供语音反馈，确认操作结果

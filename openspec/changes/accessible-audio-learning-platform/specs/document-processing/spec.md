@@ -1,76 +1,82 @@
 ## ADDED Requirements
 
-### Requirement: File upload supports multiple formats
-The system SHALL accept file uploads in JPG, PNG, JPEG, scanned PDF, regular PDF, doc, and docx formats.
+### Requirement: 文件上传
 
-#### Scenario: Upload image file
-- **WHEN** teacher or parent uploads a JPG/PNG/JPEG file
-- **THEN** system accepts the file, stores it, and displays file name, type, size, and upload time
+系统 SHALL 支持老师和家长上传试卷文件，支持图片（JPG、PNG、JPEG）、扫描版 PDF、普通 PDF 和 Word 文档（doc、docx）格式。
 
-#### Scenario: Upload PDF file
-- **WHEN** teacher or parent uploads a PDF file
-- **THEN** system determines whether it is scanned or text-based and routes to appropriate processing path
+#### Scenario: 老师上传图片试卷
 
-#### Scenario: Upload Word document
-- **WHEN** teacher or parent uploads a doc/docx file
-- **THEN** system extracts text content and converts to processable format
+- **WHEN** 老师选择一张 JPG 格式的试卷图片并点击上传
+- **THEN** 系统接收文件，显示上传成功，创建试卷任务，状态为 `uploaded`
 
-#### Scenario: Unsupported file format
-- **WHEN** user attempts to upload an unsupported file type
-- **THEN** system rejects the file and displays a clear error message listing supported formats
+#### Scenario: 家长上传 PDF 试卷
 
-### Requirement: File size and quantity limits
-The system SHALL enforce upload limits to prevent abuse and ensure processing performance.
+- **WHEN** 家长选择一份 10 页的 PDF 试卷并点击上传
+- **THEN** 系统接收文件，显示上传成功，创建试卷任务，状态为 `uploaded`
 
-#### Scenario: File within limits
-- **WHEN** user uploads a file under 50MB
-- **THEN** system accepts the file normally
+#### Scenario: 上传不支持的文件格式
 
-#### Scenario: File exceeds size limit
-- **WHEN** user uploads a file exceeding 50MB
-- **THEN** system rejects the upload and displays the size limit
+- **WHEN** 用户尝试上传一份 Excel 文件
+- **THEN** 系统拒绝上传，提示"不支持的文件格式，请上传图片、PDF 或 Word 文档"
 
-#### Scenario: Batch upload within limits
-- **WHEN** user uploads up to 20 images in one batch
-- **THEN** system accepts all files and processes them as a single task
+#### Scenario: 上传超过大小限制的文件
 
-### Requirement: OCR text extraction
-The system SHALL extract text from scanned documents and images using OCR.
+- **WHEN** 用户尝试上传一份 60MB 的 PDF 文件（超过 50MB 限制）
+- **THEN** 系统拒绝上传，提示"文件大小超过限制（最大 50MB）"
 
-#### Scenario: Scanned PDF processing
-- **WHEN** system processes a scanned PDF
-- **THEN** it performs OCR on each page and extracts text with confidence scores
+### Requirement: 文档解析
 
-#### Scenario: Image text extraction
-- **WHEN** system processes an uploaded image
-- **THEN** it performs OCR and extracts visible text content
+系统 SHALL 对上传的文件进行自动解析，判断文件类型并调用 OCR 或文本提取。
 
-#### Scenario: Low confidence detection
-- **WHEN** OCR confidence for a page falls below threshold
-- **THEN** system flags the page as low-confidence and marks it for human review
+#### Scenario: 解析扫描版 PDF
 
-### Requirement: Document structure analysis
-The system SHALL analyze document layout to identify headers, question numbers, options, formulas, tables, and images.
+- **WHEN** 系统接收到一份扫描版 PDF
+- **THEN** 系统调用 OCR 服务识别文字，提取文本内容和位置信息，试卷状态变为 `parsing`
 
-#### Scenario: Detect question boundaries
-- **WHEN** system processes a multi-question document
-- **THEN** it identifies question numbers, section headers, and question boundaries
+#### Scenario: 解析普通 PDF
 
-#### Scenario: Detect formula regions
-- **WHEN** document contains mathematical formulas
-- **THEN** system marks formula regions and flags them for formula processing
+- **WHEN** 系统接收到一份普通 PDF（非扫描版）
+- **THEN** 系统直接提取文本内容，试卷状态变为 `parsing`
 
-#### Scenario: Detect image/table regions
-- **WHEN** document contains images or tables
-- **THEN** system identifies their locations and marks them for special handling
+#### Scenario: 解析 Word 文档
 
-### Requirement: Upload status display
-The system SHALL display processing status for each uploaded file.
+- **WHEN** 系统接收到一份 Word 文档
+- **THEN** 系统提取文本内容和格式信息，试卷状态变为 `parsing`
 
-#### Scenario: Processing progress
-- **WHEN** file is being processed
-- **THEN** system shows current status (uploaded, parsing, OCR, structuring, completed, failed)
+#### Scenario: 解析图片文件
 
-#### Scenario: Processing result summary
-- **WHEN** processing completes
-- **THEN** system displays page count, question count, detected formulas, and risk flags
+- **WHEN** 系统接收到一张试卷图片
+- **THEN** 系统调用 OCR 服务识别文字，提取文本内容和位置信息，试卷状态变为 `parsing`
+
+#### Scenario: OCR 服务调用失败
+
+- **WHEN** 系统调用 OCR 服务时发生网络错误或服务不可用
+- **THEN** 系统记录错误日志，试卷状态变为 `processing_failed`，提示用户"文档解析失败，请稍后重试或联系管理员"
+
+#### Scenario: OCR 识别置信度低
+
+- **WHEN** OCR 识别结果中有超过 30% 的文字置信度低于 0.8
+- **THEN** 系统标记该试卷存在 OCR 风险，生成风险标记，提示"部分内容识别置信度较低，请仔细校对"
+
+### Requirement: 文档解析结果输出
+
+系统 SHALL 输出结构化的文档解析结果，包括文档类型、页数、是否包含公式、是否包含图片题等元信息。
+
+#### Scenario: 正常解析结果
+
+- **WHEN** 系统完成一份 8 页试卷的解析
+- **THEN** 系统输出解析结果，包含：文档类型、页数（8）、是否包含公式、是否包含图片题、OCR 置信度、风险标记列表
+
+### Requirement: 文件访问鉴权
+
+系统 SHALL 对上传的文件和解析结果实施访问鉴权，只有授权用户才能访问。
+
+#### Scenario: 未授权用户访问文件
+
+- **WHEN** 未登录用户尝试访问已上传的试卷文件
+- **THEN** 系统拒绝访问，返回 401 未授权错误
+
+#### Scenario: 非关联用户访问文件
+
+- **WHEN** 老师 A 尝试访问老师 B 上传的试卷文件
+- **THEN** 系统拒绝访问，返回 403 权限不足错误

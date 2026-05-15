@@ -1,79 +1,95 @@
 ## ADDED Requirements
 
-### Requirement: Side-by-side review interface
-The system SHALL display original document and extracted questions side by side for review.
+### Requirement: 校对页面展示
 
-#### Scenario: Image and question comparison
-- **WHEN** teacher opens review page
-- **THEN** left panel shows original document page, right panel shows extracted structured questions
+系统 SHALL 提供左右对照的校对页面，左侧显示原始试卷图片/PDF，右侧显示识别后的结构化题目。
 
-#### Scenario: Formula original comparison
-- **WHEN** reviewing a formula
-- **THEN** system shows original formula image alongside recognized formula and spoken text
+#### Scenario: 进入校对页面
 
-### Requirement: Question review status management
-The system SHALL track review status for each question.
+- **WHEN** 老师点击某份试卷的"校对"按钮
+- **THEN** 系统显示校对页面，左侧为原始试卷图片/PDF 预览，右侧为识别后的题目列表
 
-#### Scenario: Status transitions
-- **WHEN** question is first extracted
-- **THEN** status is set to "待校对" (pending review)
+#### Scenario: 查看题目详情
 
-#### Scenario: Risk flag status
-- **WHEN** Agent detects potential issues
-- **THEN** status changes to "有风险" (has risk) with specific risk details
+- **WHEN** 老师点击右侧题目列表中的某道题
+- **THEN** 系统高亮显示该题在原始图片中的位置，同时显示该题的结构化数据、听题稿和公式朗读文本
 
-#### Scenario: Confirmed status
-- **WHEN** teacher confirms question is correct
-- **THEN** status changes to "已校对" (reviewed)
+### Requirement: 题目校对状态管理
 
-#### Scenario: Needs modification status
-- **WHEN** teacher identifies errors
-- **THEN** status changes to "需修改" (needs modification)
+系统 SHALL 为每道题维护校对状态：`pending`（待校对）、`flagged`（有风险）、`confirmed`（已确认）、`rejected`（需修改）、`skipped`（不生成）。
 
-### Requirement: Inline editing capability
-The system SHALL allow teachers to edit all question fields during review.
+#### Scenario: 确认题目
 
-#### Scenario: Edit question stem
-- **WHEN** teacher clicks on question stem
-- **THEN** system enables inline editing with save/cancel options
+- **WHEN** 老师检查题目无误，点击"确认"按钮
+- **THEN** 系统将题目 `review_status` 改为 `confirmed`，记录确认人和确认时间
 
-#### Scenario: Edit options
-- **WHEN** teacher clicks on an answer option
-- **THEN** system enables inline editing for that option
+#### Scenario: 标记题目需修改
 
-#### Scenario: Edit formula reading text
-- **WHEN** teacher clicks on formula spoken text
-- **THEN** system enables editing of the formula reading
+- **WHEN** 老师发现题目有误，点击"需修改"按钮
+- **THEN** 系统将题目 `review_status` 改为 `rejected`，允许老师编辑修改
 
-### Requirement: Audio preview during review
-The system SHALL allow teachers to preview audio before finalizing.
+#### Scenario: 跳过题目
 
-#### Scenario: Single question preview
-- **WHEN** teacher clicks preview button on a question
-- **THEN** system generates and plays a temporary audio of the current script
+- **WHEN** 老师决定不生成某道题的音频，点击"跳过"按钮
+- **THEN** 系统将题目 `review_status` 改为 `skipped`，该题不进入音频生成流程
 
-#### Scenario: Formula preview
-- **WHEN** teacher clicks preview on formula reading
-- **THEN** system plays just the formula audio portion
+### Requirement: 风险标记展示
 
-### Requirement: Batch review operations
-The system SHALL support batch operations for efficiency.
+系统 SHALL 在校对页面展示 Agent 标记的风险，帮助老师重点关注。
 
-#### Scenario: Confirm all low-risk questions
-- **WHEN** teacher selects multiple low-risk questions and clicks confirm
-- **THEN** system marks all selected questions as reviewed
+#### Scenario: 显示风险标记
 
-#### Scenario: Review progress tracking
-- **WHEN** teacher is reviewing
-- **THEN** system displays count of reviewed, pending, and risk-flagged questions
+- **WHEN** 老师进入校对页面
+- **THEN** 系统在题目列表中用醒目标记显示有风险的题目（如橙色标记），点击可查看风险详情
 
-### Requirement: Mandatory review enforcement
-The system SHALL prevent publishing unreviewed questions.
+#### Scenario: 查看风险详情
 
-#### Scenario: Publish attempt with unreviewed questions
-- **WHEN** teacher attempts to publish while questions remain unreviewed
-- **THEN** system blocks publishing and highlights unreviewed questions
+- **WHEN** 老师点击某道题的风险标记
+- **THEN** 系统显示风险类型（如"公式识别不确定""选项缺失""OCR 置信度低"）和风险描述
 
-#### Scenario: Audio generation gate
-- **WHEN** teacher requests audio generation
-- **THEN** system only generates audio for questions with "已校对" status
+### Requirement: 强制校对拦截
+
+系统 SHALL 确保只有所有题目都校对确认后，试卷才能发布给学生或生成音频。
+
+#### Scenario: 尝试发布未校对试卷
+
+- **WHEN** 老师尝试发布一份仍有题目处于 `pending` 或 `flagged` 状态的试卷
+- **THEN** 系统拒绝发布，提示"仍有 X 道题未校对，请完成校对后再发布"
+
+#### Scenario: 尝试生成未校对试卷的音频
+
+- **WHEN** 老师尝试生成一份仍有题目处于 `pending` 或 `flagged` 状态的试卷的音频
+- **THEN** 系统拒绝生成，提示"仍有 X 道题未校对，请完成校对后再生成音频"
+
+#### Scenario: 所有题目校对完成
+
+- **WHEN** 老师完成所有题目的校对（所有题目状态为 `confirmed` 或 `skipped`）
+- **THEN** 系统允许老师发布试卷和生成音频
+
+### Requirement: 校对日志记录
+
+系统 SHALL 记录所有校对操作的审计日志。
+
+#### Scenario: 记录确认操作
+
+- **WHEN** 老师确认某道题
+- **THEN** 系统记录日志：操作人、操作时间、操作类型（确认）、题目 ID、试卷 ID
+
+#### Scenario: 记录修改操作
+
+- **WHEN** 老师修改某道题的题干
+- **THEN** 系统记录日志：操作人、操作时间、操作类型（修改）、题目 ID、修改前内容、修改后内容
+
+### Requirement: 校对页面无障碍
+
+系统 SHALL 确保校对页面支持键盘操作和屏幕阅读器。
+
+#### Scenario: 键盘导航校对页面
+
+- **WHEN** 老师使用 Tab 键在校对页面中导航
+- **THEN** 焦点按逻辑顺序在原图预览、题目列表、确认按钮、修改按钮之间移动
+
+#### Scenario: 屏幕阅读器朗读题目
+
+- **WHEN** 老师使用屏幕阅读器访问校对页面
+- **THEN** 屏幕阅读器正确朗读题目内容、校对状态和风险标记

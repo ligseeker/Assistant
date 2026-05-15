@@ -1,72 +1,82 @@
 ## ADDED Requirements
 
-### Requirement: Question type recognition
-The system SHALL identify question types including single-choice, multiple-choice, true/false, fill-in-the-blank, short answer, calculation, reading comprehension, and essay.
+### Requirement: 题目拆分
 
-#### Scenario: Single choice identification
-- **WHEN** system encounters a question with A/B/C/D options
-- **THEN** it classifies it as single_choice and extracts stem and all options
+系统 SHALL 将解析后的文本自动拆分为独立的题目，识别题号、题型、题干和选项。
 
-#### Scenario: Multiple choice identification
-- **WHEN** system encounters a question with multiple correct answer indicators
-- **THEN** it classifies it as multiple_choice and extracts all options
+#### Scenario: 拆分单选题
 
-#### Scenario: True/false identification
-- **WHEN** system encounters a question with correct/incorrect or true/false indicators
-- **THEN** it classifies it as true_false
+- **WHEN** 系统解析出包含"1. 下列各式中，正确的是（ ）A. 2²=2 B. 3²=6 C. 4²=16 D. 5²=20"的文本
+- **THEN** 系统识别为第 1 题，题型为单选题，题干为"下列各式中，正确的是（ ）"，选项为 A、B、C、D 四个
 
-#### Scenario: Fill-in-the-blank identification
-- **WHEN** system encounters blanks, underscores, or parentheses indicating missing answers
-- **THEN** it classifies it as fill_blank and marks blank positions
+#### Scenario: 拆分多选题
 
-### Requirement: Question splitting
-The system SHALL split documents into individual questions based on question numbers and structure.
+- **WHEN** 系统解析出包含"2. 下列哪些是质数？A. 2 B. 4 C. 7 D. 9"的文本
+- **THEN** 系统识别为第 2 题，题型为多选题，题干为"下列哪些是质数？"，选项为 A、B、C、D 四个
 
-#### Scenario: Standard question number detection
-- **WHEN** system encounters numbered items (1. 2. 3. or (1) (2) (3) or 一、二、三)
-- **THEN** it splits content at each question number boundary
+#### Scenario: 拆分判断题
 
-#### Scenario: Section header detection
-- **WHEN** system encounters section headers like "一、选择题" or "二、填空题"
-- **THEN** it identifies the section and applies appropriate question type to items within
+- **WHEN** 系统解析出包含"3. 三角形内角和等于 180 度。（ ）"的文本
+- **THEN** 系统识别为第 3 题，题型为判断题，题干为"三角形内角和等于 180 度。"
 
-#### Scenario: Non-sequential question numbers
-- **WHEN** question numbers are not sequential (e.g., 1, 2, 4 skipping 3)
-- **THEN** system flags this as a structural anomaly for human review
+#### Scenario: 拆分填空题
 
-### Requirement: Option extraction
-The system SHALL extract answer options from choice questions.
+- **WHEN** 系统解析出包含"4. 若 x + 3 = 8，则 x = ______。"的文本
+- **THEN** 系统识别为第 4 题，题型为填空题，题干为"若 x + 3 = 8，则 x = ______。"，识别填空位置
 
-#### Scenario: Standard option format
-- **WHEN** question has options labeled A. B. C. D.
-- **THEN** system extracts each option with its label and content
+#### Scenario: 题号不连续
 
-#### Scenario: Non-standard option format
-- **WHEN** options use A、 or A) or （A） format
-- **THEN** system recognizes and extracts options correctly
+- **WHEN** 系统解析出的题号从 1 跳到 3，缺少第 2 题
+- **THEN** 系统生成风险标记，提示"题号不连续，缺少第 2 题，请检查是否遗漏"
 
-#### Scenario: Incomplete options
-- **WHEN** a choice question has fewer than 2 options detected
-- **THEN** system flags it as an anomaly for human review
+#### Scenario: 选择题选项不足
 
-### Requirement: Structured output format
-The system SHALL output structured JSON data for each question.
+- **WHEN** 系统识别出一道单选题只有 A、B、C 三个选项，缺少 D
+- **THEN** 系统生成风险标记，提示"第 X 题选项不完整（只有 3 个选项），请检查"
 
-#### Scenario: Complete question structure
-- **WHEN** question processing completes
-- **THEN** system outputs JSON with question_id, question_no, type, stem, options (if applicable), and risk_flags
+### Requirement: 题型识别
 
-#### Scenario: Question with formula
-- **WHEN** question contains mathematical formulas
-- **THEN** system includes formula_items field with detected formulas and their positions
+系统 SHALL 支持识别以下题型：单选题、多选题、判断题、填空题。
 
-### Requirement: Reading comprehension material separation
-The system SHALL separate reading comprehension passages from associated sub-questions.
+#### Scenario: 识别单选题
 
-#### Scenario: Passage and questions separation
-- **WHEN** system encounters a reading passage followed by multiple sub-questions
-- **THEN** it identifies the passage as shared material and links sub-questions to it
+- **WHEN** 题目包含 A/B/C/D 选项且题干中包含"请选择""下列正确的是"等关键词
+- **THEN** 系统将题型标记为 `single_choice`
 
-#### Scenario: Multi-passage document
-- **WHEN** document contains multiple reading comprehension sections
-- **THEN** system correctly pairs each passage with its associated questions
+#### Scenario: 识别多选题
+
+- **WHEN** 题干中包含"下列哪些""多选""选择所有正确的"等关键词
+- **THEN** 系统将题型标记为 `multiple_choice`
+
+#### Scenario: 识别判断题
+
+- **WHEN** 题目包含"正确/错误""对/错""√/×"等判断关键词
+- **THEN** 系统将题型标记为 `true_false`
+
+#### Scenario: 识别填空题
+
+- **WHEN** 题目包含下划线、横线、括号等填空标记
+- **THEN** 系统将题型标记为 `fill_in_blank`
+
+### Requirement: 结构化数据输出
+
+系统 SHALL 输出结构化的题目数据，包含题号、题型、题干、选项等字段。
+
+#### Scenario: 输出单选题结构化数据
+
+- **WHEN** 系统完成一道单选题的结构化
+- **THEN** 系统输出 JSON 格式数据，包含 `question_no`、`type`、`stem`、`options`（数组，每个选项包含 `label` 和 `content`）、`review_status`（默认为 `pending`）
+
+### Requirement: 题目结构化失败处理
+
+系统 SHALL 在题目结构化失败时提供明确的错误提示和人工接管机制。
+
+#### Scenario: LLM 结构化失败
+
+- **WHEN** LLM 服务调用失败或返回异常结果
+- **THEN** 系统记录错误日志，试卷状态变为 `processing_failed`，提示用户"题目结构化失败，请稍后重试或联系管理员"
+
+#### Scenario: 人工接管
+
+- **WHEN** 试卷状态为 `processing_failed` 且老师点击"人工接管"按钮
+- **THEN** 系统允许老师手动输入题目信息，完成题目结构化

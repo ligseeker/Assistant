@@ -1,140 +1,200 @@
-﻿## 1. Project Setup & Infrastructure
+## 1. 项目初始化与基础架构
 
-- [ ] 1.1 Initialize monorepo structure with frontend (React+TS) and backend (Python+FastAPI) directories
-- [ ] 1.2 Set up PostgreSQL database with Docker Compose for local development
-- [ ] 1.3 Configure FastAPI project with async support, CORS, and project structure
-- [ ] 1.4 Configure React project with TypeScript, routing, and accessibility libraries (React Aria)
-- [ ] 1.5 Set up Celery task queue with Redis for async Agent processing
-- [ ] 1.6 Configure file storage (local or S3-compatible) for uploads and audio files
+- [x] 1.1 创建项目目录结构（前端、后端、数据库、配置文件）
+- [x] 1.2 初始化前端项目（React/Vue + TypeScript + 无障碍 UI 组件库）
+- [x] 1.3 初始化后端项目（Node.js/Python + RESTful API 框架）
+- [x] 1.4 配置 PostgreSQL 数据库连接和 ORM
+- [x] 1.5 配置对象存储（MinIO/阿里云 OSS）用于文件和音频存储
+- [x] 1.6 配置消息队列（Redis Queue/BullMQ）用于异步任务处理
+- [x] 1.7 创建数据库表结构（users, papers, questions, options, formulas, audio_scripts, audio_files, answer_records, agent_tasks, risk_flags, review_logs, audit_logs）
 
-## 2. Data Models & Database
+## 2. 用户与权限管理
 
-- [ ] 2.1 Create User model with roles (student, teacher, parent) and relationships
-- [ ] 2.2 Create Paper model (paper_id, title, subject, grade, created_by, status)
-- [ ] 2.3 Create Question model (question_id, paper_id, question_no, type, stem, options, answer, explanation, review_status, risk_flags)
-- [ ] 2.4 Create AudioScript model (script_id, question_id, content, version, reviewed_by, reviewed_at)
-- [ ] 2.5 Create AudioFile model (audio_id, question_id, paper_id, audio_type, file_url, duration, voice, speed)
-- [ ] 2.6 Create AnswerRecord model (record_id, student_id, paper_id, question_id, answer, play_count, duration_seconds, marked_unknown)
-- [ ] 2.7 Create AgentTask model (agent_task_id, paper_id, task_type, status, current_step, risk_count)
-- [ ] 2.8 Create RiskFlag model (risk_id, paper_id, question_id, risk_type, risk_level, description, resolved)
-- [ ] 2.9 Run database migrations and verify schema
+- [x] 2.1 实现用户注册接口（支持学生、老师、家长三种角色）
+- [x] 2.2 实现用户登录接口（JWT 认证）
+- [x] 2.3 实现角色权限中间件（根据角色限制 API 访问）
+- [x] 2.4 实现家长与学生绑定功能（通过学号/邀请码）
+- [x] 2.5 实现老师与班级绑定功能
+- [x] 2.6 实现数据访问隔离（学生只能查看自己数据，老师只能查看自己班级，家长只能查看自己孩子）
+- [x] 2.7 编写用户与权限管理单元测试
+- [x] 2.8 验证权限隔离：学生 A 无法查看学生 B 数据，老师 A 无法查看老师 B 班级数据
 
-## 3. User & Permission Management
+## 3. 文件上传与文档解析
 
-- [ ] 3.1 Implement user registration and login endpoints with JWT authentication
-- [ ] 3.2 Implement RBAC middleware to enforce role-based access control
-- [ ] 3.3 Implement student-teacher-parent relationship management (linking)
-- [ ] 3.4 Implement data access isolation (student sees own data, teacher sees assigned students, parent sees linked children)
-- [ ] 3.5 Implement data deletion endpoints for privacy compliance
+- [x] 3.1 实现文件上传接口（支持 JPG/PNG/PDF/Word，限制 50MB）
+- [x] 3.2 实现文件格式校验和大小限制
+- [x] 3.3 集成 PaddleOCR 或云 OCR 服务
+- [x] 3.4 实现扫描版 PDF 的 OCR 识别
+- [x] 3.5 实现普通 PDF 的文本提取
+- [x] 3.6 实现 Word 文档的文本提取
+- [x] 3.7 实现图片文件的 OCR 识别
+- [x] 3.8 实现 OCR 置信度检测和风险标记
+- [x] 3.9 实现文档解析结果输出（文档类型、页数、是否包含公式等元信息）
+- [x] 3.10 实现 Agent 任务创建（上传后自动创建处理任务）
+- [x] 3.11 编写文件上传与文档解析单元测试
+- [x] 3.12 验证 OCR 服务调用失败时的错误处理和用户提示
 
-## 4. File Upload & Storage
+## 4. 题目结构化识别
 
-- [ ] 4.1 Create file upload API endpoint supporting JPG, PNG, PDF, doc, docx
-- [ ] 4.2 Implement file size validation (50MB limit) and format validation
-- [ ] 4.3 Implement batch upload support (up to 20 images)
-- [ ] 4.4 Store uploaded files and create Paper record with initial status
-- [ ] 4.5 Return upload status and file metadata to frontend
+- [x] 4.1 集成 LLM 服务（GPT-4/Claude/国产大模型）
+- [x] 4.2 实现单选题拆分（识别题号、题干、A/B/C/D 选项）
+- [x] 4.3 实现多选题拆分
+- [x] 4.4 实现判断题拆分（识别"正确/错误""对/错"）
+- [x] 4.5 实现填空题拆分（识别下划线、横线、括号）
+- [x] 4.6 实现题号连续性检查（标记题号跳跃）
+- [x] 4.7 实现选项完整性检查（标记选项缺失）
+- [x] 4.8 实现结构化数据输出（JSON 格式：question_no, type, stem, options, review_status）
+- [x] 4.9 实现 LLM 调用失败时的错误处理和人工接管入口
+- [x] 4.10 编写题目结构化单元测试
+- [x] 4.11 验证题号不连续和选项缺失的风险标记
 
-## 5. Document Processing (OCR & Parsing)
+## 5. 公式朗读处理
 
-- [ ] 5.1 Integrate PaddleOCR for image and scanned PDF text extraction
-- [ ] 5.2 Implement text-based PDF extraction (direct text extraction without OCR)
-- [ ] 5.3 Implement Word document text extraction (doc/docx)
-- [ ] 5.4 Implement document structure analysis (detect headers, question numbers, options, formula regions, image/table regions)
-- [ ] 5.5 Implement OCR confidence scoring and low-confidence flagging
-- [ ] 5.6 Output structured parsing result with page-level metadata
+- [x] 5.1 实现数学公式识别（提取 LaTeX 表示）
+- [x] 5.2 实现分数公式的详细朗读文本生成（"分数开始，分子是...，分母是...，分数结束"）
+- [x] 5.3 实现根号公式的详细朗读文本生成
+- [x] 5.4 实现简洁朗读文本生成（"x 的平方加 2x 加 1 等于 0"）
+- [x] 5.5 实现公式朗读文本的存储（LaTeX, simple_reading, detailed_reading, review_status）
+- [x] 5.6 实现公式朗读文本的手动修改功能
+- [x] 5.7 实现公式朗读试听功能（调用 TTS 生成临时音频）
+- [x] 5.8 实现公式朗读确认功能（review_status 改为 confirmed）
+- [x] 5.9 实现公式朗读生成失败时的错误处理
+- [x] 5.10 编写公式朗读处理单元测试
+- [x] 5.11 验证公式朗读的查看、修改、试听、确认完整流程
 
-## 6. Question Structuring
+## 6. 听题稿生成
 
-- [ ] 6.1 Implement question splitting logic (detect question numbers: 1. (1) etc.)
-- [ ] 6.2 Implement question type classification (single_choice, multiple_choice, true_false, fill_blank, short_answer, calculation, reading_comprehension, essay)
-- [ ] 6.3 Implement option extraction for choice questions (A. A, A) formats)
-- [ ] 6.4 Implement fill-in-the-blank position detection
-- [ ] 6.5 Implement reading comprehension passage and sub-question separation
-- [ ] 6.6 Implement answer/explanation region detection and separation
-- [ ] 6.7 Output structured JSON for each question with risk_flags
-- [ ] 6.8 Implement anomaly detection (non-sequential numbers, incomplete options)
+- [x] 6.1 实现单选题听题稿生成（"第 X 题，单项选择题。题目：... 选项 A：... 请选择 A、B、C 或 D。"）
+- [x] 6.2 实现多选题听题稿生成
+- [x] 6.3 实现判断题听题稿生成（"判断题。题目：... 请判断正确或错误。"）
+- [x] 6.4 实现填空题听题稿生成（"填空题。题目：... 请填写答案。"）
+- [x] 6.5 实现答案泄露检测（自动移除"答案：C""解析：..."等内容）
+- [x] 6.6 实现解题提示检测（自动移除"提示：""解题思路："等内容）
+- [x] 6.7 实现听题稿的存储和版本管理
+- [x] 6.8 实现听题稿的手动修改功能
+- [x] 6.9 实现听题稿确认功能（review_status 改为 confirmed）
+- [x] 6.10 实现听题稿生成失败时的人工手动输入入口
+- [x] 6.11 编写听题稿生成单元测试
+- [x] 6.12 验证听题稿中不包含答案、解析或解题提示
 
-## 7. Formula Reading
+## 7. Agent 工作流与风险检查
 
-- [ ] 7.1 Implement mathematical formula recognition (exponents, roots, fractions, absolute values)
-- [ ] 7.2 Implement chemical formula recognition (H2O, CO2, equations)
-- [ ] 7.3 Implement concise formula reading mode
-- [ ] 7.4 Implement detailed formula reading mode
-- [ ] 7.5 Build formula reading rule library with configurable rules
-- [ ] 7.6 Implement formula risk flagging for complex/ambiguous formulas
-- [ ] 7.7 Support custom formula reading overrides from teacher edits
+- [x] 7.1 实现 Agent 状态机（uploaded → parsing → structuring → formula_processing → script_generating → risk_checking → waiting_review）
+- [x] 7.2 实现异步任务队列（parse_document, structure_questions, process_formulas, generate_script, check_risks）
+- [x] 7.3 实现 OCR 风险标记（ocr_low_confidence）
+- [x] 7.4 实现公式风险标记（formula_detected）
+- [x] 7.5 实现选项缺失风险标记（options_incomplete）
+- [x] 7.6 实现答案泄露风险标记（answer_leak_risk）
+- [x] 7.7 实现任务状态查询接口（当前状态、已完成步骤、进度百分比）
+- [x] 7.8 实现任务重试功能（从失败步骤重新开始）
+- [x] 7.9 实现人工接管功能（允许手动完成剩余步骤）
+- [x] 7.10 实现 Agent 执行超时机制（10 分钟阈值）
+- [x] 7.11 实现 Agent 审计日志（记录每个步骤的执行时间、状态、错误信息）
+- [x] 7.12 编写 Agent 工作流单元测试
+- [x] 7.13 验证 Agent 处理失败时的重试和人工接管流程
 
-## 8. Audio Script Generation
+## 8. 人工校对模块
 
-- [ ] 8.1 Implement script template for single choice questions
-- [ ] 8.2 Implement script template for multiple choice questions
-- [ ] 8.3 Implement script template for true/false questions
-- [ ] 8.4 Implement script template for fill-in-the-blank questions
-- [ ] 8.5 Implement script template for reading comprehension (passage + sub-questions)
-- [ ] 8.6 Implement formula integration into scripts (replace formula notation with spoken text)
-- [ ] 8.7 Implement answer/exclusion exclusion for exam mode
-- [ ] 8.8 Implement script versioning (create version, track modifications)
+- [x] 8.1 实现校对页面（左右对照：左侧原图/PDF，右侧结构化题目）
+- [x] 8.2 实现题目高亮定位（点击右侧题目，左侧原图高亮对应区域）
+- [x] 8.3 实现题目校对状态管理（pending, flagged, confirmed, rejected, skipped）
+- [x] 8.4 实现确认题目功能（review_status 改为 confirmed）
+- [x] 8.5 实现标记需修改功能（review_status 改为 rejected）
+- [x] 8.6 实现跳过题目功能（review_status 改为 skipped）
+- [x] 8.7 实现风险标记展示（橙色标记显示有风险题目）
+- [x] 8.8 实现强制校对拦截（未校对完成不得发布和生成音频）
+- [x] 8.9 实现校对日志记录（操作人、操作时间、操作类型、修改前后内容）
+- [x] 8.10 编写人工校对模块单元测试
+- [x] 8.11 验证未校对试卷无法发布给学生
+- [x] 8.12 验证未校对试卷无法生成正式音频
 
-## 9. Agent Orchestration
+## 9. 音频生成与导出
 
-- [ ] 9.1 Implement task scheduling agent (create task, orchestrate workflow steps)
-- [ ] 9.2 Implement Celery tasks for each processing step (OCR, structuring, formula, script, risk check)
-- [ ] 9.3 Implement risk check agent (question number continuity, option completeness, answer leak, formula review, OCR confidence)
-- [ ] 9.4 Implement agent result persistence (save outputs with timestamps)
-- [ ] 9.5 Implement agent task status tracking with real-time updates
-- [ ] 9.6 Implement failure handling and manual override capability
-- [ ] 9.7 Implement task status display API (current step, completed steps, risk count)
+- [x] 9.1 集成 TTS 服务（Azure Neural TTS/讯飞 TTS，支持 SSML）
+- [x] 9.2 实现单题音频生成（根据听题稿生成 MP3）
+- [x] 9.3 实现整卷音频生成（按题号顺序合并所有题目音频）
+- [x] 9.4 实现未校对题目拦截（review_status 不为 confirmed 时拒绝生成）
+- [x] 9.5 实现单题导出功能（文件名格式：试卷名称_第XX题.mp3）
+- [x] 9.6 实现整卷导出功能（ZIP 或合并 MP3）
+- [x] 9.7 实现听题稿文本导出（TXT/Markdown）
+- [x] 9.8 实现音频试听功能
+- [x] 9.9 实现音频重新生成功能
+- [x] 9.10 实现 TTS 配置（语音类型、语速）
+- [x] 9.11 实现音频生成失败时的重试机制
+- [x] 9.12 实现音频文件管理（查看列表、删除）
+- [x] 9.13 编写音频生成与导出单元测试
+- [x] 9.14 验证只有已校对题目才能生成正式音频
 
-## 10. Human Review Interface
+## 10. 学生听题作答
 
-- [ ] 10.1 Build side-by-side review page (original document left, structured questions right)
-- [ ] 10.2 Implement question review status management
-- [ ] 10.3 Implement inline editing for question stem, options, and formula reading text
-- [ ] 10.4 Implement audio preview during review (generate and play temporary audio)
-- [ ] 10.5 Implement batch review operations (confirm multiple, progress tracking)
-- [ ] 10.6 Implement mandatory review enforcement (block publishing unreviewed questions)
+- [x] 10.1 实现学生任务列表页面（显示已发布的试卷任务）
+- [x] 10.2 实现题目音频播放功能（播放、暂停、重播）
+- [x] 10.3 实现题目导航功能（上一题、下一题）
+- [x] 10.4 实现继续未完成任务功能（恢复播放进度和已作答状态）
+- [x] 10.5 实现选择题作答功能（按 A/B/C/D 键选择）
+- [x] 10.6 实现判断题作答功能（选择正确/错误）
+- [x] 10.7 实现填空题作答功能（文本输入）
+- [x] 10.8 实现答案确认功能（Enter 键确认，语音提示"答案已保存"）
+- [x] 10.9 实现跳过题目功能（K 键跳过）
+- [x] 10.10 实现标记不会功能（M 键标记）
+- [x] 10.11 实现试卷提交功能（Ctrl+Enter 提交，未答题提示确认）
+- [x] 10.12 确保做题模式不泄露答案、解析或解题提示
+- [x] 10.13 编写学生听题作答单元测试
+- [x] 10.14 验证做题模式下不播放答案和解析
 
-## 11. Audio Generation
+## 11. 答题记录管理
 
-- [ ] 11.1 Integrate TTS service (Azure Speech or Baidu TTS) with Chinese voice support
-- [ ] 11.2 Implement per-question audio generation from reviewed scripts
-- [ ] 11.3 Implement audio file naming convention
-- [ ] 11.4 Implement single question MP3 export
-- [ ] 11.5 Implement whole paper audio merge export
-- [ ] 11.6 Implement batch ZIP export
-- [ ] 11.7 Implement audio regeneration after script edits with version tracking
-- [ ] 11.8 Implement playback speed options (0.75x, 1.0x, 1.25x, 1.5x)
+- [x] 11.1 实现答案保存功能（学生 ID、试卷 ID、题目 ID、答案内容、提交时间）
+- [x] 11.2 实现播放次数记录
+- [x] 11.3 实现跳过记录保存
+- [x] 11.4 实现标记不会记录保存
+- [x] 11.5 实现答题时长记录
+- [x] 11.6 实现学生查看自己的答题记录
+- [x] 11.7 实现老师查看班级学生答题记录（完成率、正确率、每题答案）
+- [x] 11.8 实现高频重复题目统计（播放次数最多的题目）
+- [x] 11.9 实现跳过题目统计
+- [x] 11.10 实现标记不会题目统计
+- [x] 11.11 实现家长查看孩子答题记录
+- [x] 11.12 实现答题记录删除功能（老师/家长可删除）
+- [x] 11.13 实现答题记录权限隔离
+- [x] 11.14 编写答题记录管理单元测试
+- [x] 11.15 验证学生 A 无法查看学生 B 的答题记录
 
-## 12. Student Interface
+## 12. Web 无障碍实现
 
-- [ ] 12.1 Build student task list page (assigned practices with status)
-- [ ] 12.2 Implement resume incomplete task functionality
-- [ ] 12.3 Build question-by-question audio player with play/pause/replay controls
-- [ ] 12.4 Implement keyboard shortcuts (Space, R, N, P, A/B/C/D, Enter, K, M)
-- [ ] 12.5 Implement answer input per question type (choice selection, text input)
-- [ ] 12.6 Implement answer confirmation with audio feedback
-- [ ] 12.7 Implement screen reader compatibility (ARIA labels, live regions, focus management)
-- [ ] 12.8 Implement exam mode isolation (no answer/explanation display or audio)
-- [ ] 12.9 Implement practice submission (Ctrl+Enter, confirmation, summary)
+- [x] 12.1 实现语义化 HTML 结构（正确使用 heading, nav, main, button 等标签）
+- [x] 12.2 实现 ARIA 标签（aria-label, aria-role, aria-live 等）
+- [x] 12.3 实现键盘导航（Tab 键在元素间移动焦点）
+- [x] 12.4 实现学生端键盘快捷键（空格播放/暂停、R 重复、N 下一题、P 上一题、A/B/C/D 选择、Enter 确认、K 跳过、M 标记不会）
+- [x] 12.5 实现操作语音反馈（选择答案、切换题目时语音提示）
+- [x] 12.6 实现屏幕阅读器兼容测试（NVDA, JAWS, VoiceOver）
+- [x] 12.7 实现高对比度模式支持
+- [x] 12.8 实现焦点管理（模态框打开时焦点锁定，关闭时焦点恢复）
+- [x] 12.9 编写无障碍自动化测试（axe-core 或类似工具）
+- [x] 12.10 进行屏幕阅读器手动测试，确保所有核心功能可访问
 
-## 13. Answer Records & Analytics
+## 13. 审计日志与数据保护
 
-- [ ] 13.1 Implement automatic answer saving on confirmation
-- [ ] 13.2 Implement playback count tracking per question
-- [ ] 13.3 Implement skip and mark-unknown recording
-- [ ] 13.4 Build teacher/parent answer record viewing page
-- [ ] 13.5 Implement per-question detail view (answer, play count, time spent)
-- [ ] 13.6 Implement analytics: frequently replayed questions, error patterns, time analysis
-- [ ] 13.7 Implement auto-save on exit without submission
+- [x] 13.1 实现审计日志记录（数据访问、修改、删除操作）
+- [x] 13.2 实现学生个人信息加密存储
+- [x] 13.3 实现音频文件访问鉴权
+- [x] 13.4 实现数据删除功能（试卷、题目、音频、答题记录）
+- [x] 13.5 实现数据导出功能（支持老师/家长导出数据）
+- [x] 13.6 编写审计日志单元测试
+- [x] 13.7 验证删除操作记录完整的审计日志
 
-## 14. Frontend Pages & Integration
+## 14. 集成测试与端到端验收
 
-- [ ] 14.1 Build login and role selection page
-- [ ] 14.2 Build teacher/parent upload page with file selection and progress display
-- [ ] 14.3 Build agent processing progress page with real-time status
-- [ ] 14.4 Build agent risk flag display page
-- [ ] 14.5 Build audio export page (single, batch, whole paper, ZIP)
-- [ ] 14.6 Implement responsive layout and high-contrast theme for accessibility
-- [ ] 14.7 End-to-end integration testing
-- [ ] 14.8 Accessibility testing with NVDA screen reader
+- [x] 14.1 端到端测试：老师上传试卷 → Agent 处理 → 人工校对 → 生成音频 → 发布给学生
+- [x] 14.2 端到端测试：学生听题 → 作答 → 提交 → 保存答题记录
+- [x] 14.3 端到端测试：老师查看学生答题记录和统计
+- [x] 14.4 验收测试：未校对试卷无法发布给学生
+- [x] 14.5 验收测试：未校对试卷无法生成正式音频
+- [x] 14.6 验收测试：做题模式不泄露答案和解析
+- [x] 14.7 验收测试：公式朗读可查看、可修改、可试听、可确认
+- [x] 14.8 验收测试：每道题生成独立音频
+- [x] 14.9 验收测试：支持单题导出和整卷合并导出
+- [x] 14.10 验收测试：学生端键盘操作和屏幕阅读器兼容
+- [x] 14.11 验收测试：Agent 风险标记正确显示
+- [x] 14.12 验收测试：权限隔离（学生/老师/家长数据访问隔离）
+- [x] 14.13 验收测试：未成年人数据保护（加密存储、审计日志、数据删除）

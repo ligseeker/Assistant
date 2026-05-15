@@ -1,64 +1,72 @@
 ## ADDED Requirements
 
-### Requirement: Mathematical formula recognition
-The system SHALL recognize common mathematical formulas including exponents, roots, fractions, absolute values, and algebraic expressions.
+### Requirement: 公式识别
 
-#### Scenario: Exponent recognition
-- **WHEN** system encounters x² or x^2
-- **THEN** it generates spoken text "x 的平方"
+系统 SHALL 自动识别题目中的数学公式、物理公式和化学方程式。
 
-#### Scenario: Fraction recognition
-- **WHEN** system encounters (3x+1)/2
-- **THEN** it generates spoken text "分数，分子 3x 加 1，分母 2" (detailed mode) or "3x 加 1 除以 2" (concise mode)
+#### Scenario: 识别数学公式
 
-#### Scenario: Square root recognition
-- **WHEN** system encounters √(a+b)
-- **THEN** it generates spoken text "根号 a 加 b"
+- **WHEN** 系统解析出包含"x² + 2x + 1 = 0"的文本
+- **THEN** 系统识别为数学公式，提取 LaTeX 表示，生成公式记录
 
-### Requirement: Chemistry formula recognition
-The system SHALL recognize chemical formulas and equations.
+#### Scenario: 识别分数公式
 
-#### Scenario: Chemical formula
-- **WHEN** system encounters H₂O
-- **THEN** it generates spoken text "H 二 O" or "水" based on context
+- **WHEN** 系统解析出包含"(3x + 1) / 2"的文本
+- **THEN** 系统识别为分数公式，提取 LaTeX 表示，生成公式记录
 
-#### Scenario: Chemical equation
-- **WHEN** system encounters 2H₂ + O₂ → 2H₂O
-- **THEN** it generates spoken text describing the equation with reactants and products
+#### Scenario: 识别根号公式
 
-### Requirement: Dual reading modes
-The system SHALL support both concise and detailed formula reading modes.
+- **WHEN** 系统解析出包含"√(a + b)"的文本
+- **THEN** 系统识别为根号公式，提取 LaTeX 表示，生成公式记录
 
-#### Scenario: Concise mode activation
-- **WHEN** concise mode is selected for formula (x+1)²
-- **THEN** system generates "x 加 1 的平方"
+### Requirement: 公式朗读文本生成
 
-#### Scenario: Detailed mode activation
-- **WHEN** detailed mode is selected for formula (x+1)²
-- **THEN** system generates "括号开始，x 加 1，括号结束的平方"
+系统 SHALL 为每个识别出的公式生成两种朗读文本：简洁模式和详细模式。
 
-#### Scenario: Mode switching
-- **WHEN** teacher changes formula reading mode during review
-- **THEN** system regenerates the spoken text in the new mode
+#### Scenario: 生成简洁朗读文本
 
-### Requirement: Formula reading rule library
-The system SHALL maintain a configurable rule library for formula-to-speech conversion.
+- **WHEN** 系统识别出公式"x² + 2x + 1 = 0"
+- **THEN** 系统生成简洁朗读文本"x 的平方加 2x 加 1 等于 0"
 
-#### Scenario: Standard rule application
-- **WHEN** system encounters a recognized formula pattern
-- **THEN** it applies the corresponding rule from the library
+#### Scenario: 生成详细朗读文本
 
-#### Scenario: Custom rule support
-- **WHEN** teacher modifies formula reading text during review
-- **THEN** system saves the custom reading as an override for that specific formula
+- **WHEN** 系统识别出公式"(3x + 1) / 2"
+- **THEN** 系统生成详细朗读文本"分数开始，分子是 3x 加 1，分母是 2，分数结束"
 
-### Requirement: Formula risk flagging
-The system SHALL flag formulas that require human review.
+### Requirement: 公式朗读校对
 
-#### Scenario: Complex formula detection
-- **WHEN** system encounters a formula with high structural complexity
-- **THEN** it marks it with risk_level "high" and requires human confirmation
+系统 SHALL 支持老师和家长对公式朗读文本进行校对和修改。
 
-#### Scenario: Ambiguous formula
-- **WHEN** system detects potential ambiguity in formula interpretation
-- **THEN** it flags it for human review with explanation of the ambiguity
+#### Scenario: 查看公式朗读文本
+
+- **WHEN** 老师进入校对页面查看某道题
+- **THEN** 系统显示原图公式、识别出的 LaTeX、简洁朗读文本和详细朗读文本
+
+#### Scenario: 修改公式朗读文本
+
+- **WHEN** 老师发现公式朗读文本不准确，修改简洁朗读文本为"x 的平方加 2x 加 1 等于零"
+- **THEN** 系统保存修改，更新公式记录，标记该公式为"已修改"
+
+#### Scenario: 试听公式朗读
+
+- **WHEN** 老师点击公式旁边的"试听"按钮
+- **THEN** 系统调用 TTS 服务生成临时音频并播放，供老师确认朗读效果
+
+#### Scenario: 确认公式朗读
+
+- **WHEN** 老师确认公式朗读文本正确，点击"确认"按钮
+- **THEN** 系统将公式 `review_status` 改为 `confirmed`，记录确认人和确认时间
+
+### Requirement: 公式朗读失败处理
+
+系统 SHALL 在公式朗读生成失败时提供明确的错误提示。
+
+#### Scenario: 公式朗读生成失败
+
+- **WHEN** 系统调用 LLM 生成公式朗读文本时发生错误
+- **THEN** 系统记录错误日志，标记该公式为"朗读生成失败"，提示老师手动输入朗读文本
+
+#### Scenario: 公式试听失败
+
+- **WHEN** 老师点击试听按钮但 TTS 服务不可用
+- **THEN** 系统提示"音频生成服务暂时不可用，请稍后重试"

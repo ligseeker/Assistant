@@ -1,64 +1,95 @@
 ## ADDED Requirements
 
-### Requirement: Per-question audio generation
-The system SHALL generate one independent audio file per question.
+### Requirement: 逐题音频生成
 
-#### Scenario: Single question audio
-- **WHEN** teacher requests audio generation for a reviewed question
-- **THEN** system calls TTS service and produces an MP3 file for that question
+系统 SHALL 为每道已校对确认的题目生成独立的音频文件。
 
-#### Scenario: Batch audio generation
-- **WHEN** teacher requests audio generation for an entire paper
-- **THEN** system generates audio files for all reviewed questions sequentially
+#### Scenario: 生成单题音频
 
-### Requirement: Audio export options
-The system SHALL support multiple export formats.
+- **WHEN** 老师点击"生成音频"按钮，且该题 `review_status` 为 `confirmed`
+- **THEN** 系统调用 TTS 服务，根据听题稿生成 MP3 音频文件，保存到音频存储
 
-#### Scenario: Single question export
-- **WHEN** teacher selects a single question audio and clicks export
-- **THEN** system downloads the MP3 file
+#### Scenario: 生成整卷音频
 
-#### Scenario: Whole paper merge export
-- **WHEN** teacher selects whole paper export
-- **THEN** system merges all question audios into one MP3 with sequential order
+- **WHEN** 老师点击"生成整卷音频"按钮，且所有题目都已校对确认
+- **THEN** 系统为每道题生成独立音频，并将所有音频按题号顺序合并为一个 MP3 文件
 
-#### Scenario: Batch ZIP export
-- **WHEN** teacher selects multiple question audios
-- **THEN** system packages them into a ZIP file with naming convention
+#### Scenario: 尝试生成未校对题目的音频
 
-### Requirement: Audio file naming convention
-The system SHALL use consistent naming for audio files.
+- **WHEN** 系统尝试为一道 `review_status` 为 `pending` 的题目生成音频
+- **THEN** 系统拒绝生成，记录错误日志，提示"该题尚未校对，无法生成音频"
 
-#### Scenario: Standard naming
-- **WHEN** audio is generated for question 1 of "高一数学练习"
-- **THEN** file is named "高一数学练习_第01题.mp3"
+### Requirement: 音频导出
 
-#### Scenario: Whole paper naming
-- **WHEN** whole paper audio is generated
-- **THEN** file is named "高一数学练习_整卷音频.mp3"
+系统 SHALL 支持单题导出和整卷音频合并导出。
 
-### Requirement: Audio playback controls
-The system SHALL provide standard playback controls for students.
+#### Scenario: 单题导出
 
-#### Scenario: Play and pause
-- **WHEN** student presses Space or clicks play button
-- **THEN** audio plays; pressing again pauses
+- **WHEN** 老师点击某道题的"导出"按钮
+- **THEN** 系统生成 MP3 文件下载，文件名格式为"试卷名称_第XX题.mp3"
 
-#### Scenario: Replay current question
-- **WHEN** student presses R or clicks replay
-- **THEN** current question audio restarts from beginning
+#### Scenario: 整卷导出
 
-#### Scenario: Speed adjustment
-- **WHEN** student adjusts playback speed
-- **THEN** audio plays at selected speed (0.75x, 1.0x, 1.25x, 1.5x)
+- **WHEN** 老师点击"导出整卷音频"按钮
+- **THEN** 系统生成包含所有题目音频的 ZIP 文件下载，或生成合并后的单个 MP3 文件下载
 
-### Requirement: Audio regeneration
-The system SHALL allow regenerating audio after script edits.
+#### Scenario: 导出听题稿文本
 
-#### Scenario: Regenerate single question
-- **WHEN** teacher edits a script and requests regeneration
-- **THEN** system replaces the old audio with newly generated version
+- **WHEN** 老师点击"导出听题稿"按钮
+- **THEN** 系统生成包含所有题目听题稿的 TXT 或 Markdown 文件下载
 
-#### Scenario: Version tracking
-- **WHEN** audio is regenerated
-- **THEN** system records the generation timestamp and version number
+### Requirement: 音频试听
+
+系统 SHALL 支持在生成音频后进行试听。
+
+#### Scenario: 试听单题音频
+
+- **WHEN** 老师点击某道题的"试听"按钮
+- **THEN** 系统播放该题的音频，支持暂停和重播
+
+#### Scenario: 重新生成音频
+
+- **WHEN** 老师对试听效果不满意，点击"重新生成"按钮
+- **THEN** 系统重新调用 TTS 服务生成音频，覆盖原有音频文件
+
+### Requirement: TTS 配置
+
+系统 SHALL 支持配置 TTS 语音类型和语速。
+
+#### Scenario: 选择语音类型
+
+- **WHEN** 老师在生成音频前选择"女声"语音类型
+- **THEN** 系统使用女声 TTS 生成音频
+
+#### Scenario: 调整语速
+
+- **WHEN** 老师在生成音频前将语速调整为 0.8 倍速
+- **THEN** 系统以 0.8 倍速生成音频
+
+### Requirement: 音频生成失败处理
+
+系统 SHALL 在音频生成失败时提供明确的错误提示和重试机制。
+
+#### Scenario: TTS 服务调用失败
+
+- **WHEN** 系统调用 TTS 服务时发生网络错误或服务不可用
+- **THEN** 系统记录错误日志，提示"音频生成失败，请稍后重试"，支持手动重试
+
+#### Scenario: 音频生成超时
+
+- **WHEN** TTS 服务响应时间超过 30 秒
+- **THEN** 系统记录超时日志，提示"音频生成超时，请稍后重试"，支持手动重试
+
+### Requirement: 音频文件管理
+
+系统 SHALL 管理生成的音频文件，支持查看、删除和版本管理。
+
+#### Scenario: 查看音频列表
+
+- **WHEN** 老师进入某份试卷的音频管理页面
+- **THEN** 系统显示所有已生成的音频文件列表，包含题号、时长、生成时间、语音类型
+
+#### Scenario: 删除音频文件
+
+- **WHEN** 老师点击某道题音频的"删除"按钮
+- **THEN** 系统删除该音频文件，记录删除日志

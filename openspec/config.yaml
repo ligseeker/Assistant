@@ -1,20 +1,96 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  语言：中文（简体）
+  所有 OpenSpec 产物必须使用简体中文撰写。
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  项目名称：无障碍听题助手
+
+  产品定位：
+  面向视力障碍初高中学生的 Agent 驱动型无障碍听题与学习辅助平台。
+
+  项目目标：
+  将图片、截图、扫描版 PDF、普通 PDF、Word 文档中的试卷和习题，转换为可校对、可播放、可作答、可导出的逐题音频学习资源。
+
+  主要用户：
+  - 学生：视力障碍初高中学生
+  - 老师：上传试卷、校对题目、发布任务、查看答题记录
+  - 家长：辅助上传、校对、导出音频、查看孩子学习情况
+
+  核心场景：
+  - 日常作业
+  - 课后练习
+  - 试卷训练
+  - 听题作答
+  - 错题复习
+  - 音频导出
+
+  第一版重点：
+  - 支持图片、截图、扫描版 PDF、普通 PDF、Word 文档上传
+  - 支持 OCR 和文档解析
+  - 支持题目结构化
+  - 支持单选题、多选题、判断题、填空题、简单计算题、基础阅读理解题
+  - 支持公式朗读
+  - 支持听题稿生成
+  - 支持 Agent 风险检查
+  - 支持老师或家长人工校对
+  - 支持每道题独立音频
+  - 支持单题音频导出
+  - 支持整卷音频合并导出
+  - 支持学生听题、重复、跳题、作答
+  - 支持答题记录保存
+
+  必须遵守的产品原则：
+  - 准确性优先于自动化
+  - Agent 只做辅助，不替代老师和家长确认
+  - 未经人工校对的题目不得发布给学生
+  - 未经人工校对的题目不得生成正式音频
+  - 做题模式不得泄露答案、解析或解题提示
+  - 公式朗读必须可检查、可修改、可试听
+  - 学生端必须极简、无障碍、支持键盘操作和屏幕阅读器
+  - 所有 Agent 生成内容必须可追溯、可审核、可回退
+  - 涉及未成年人数据时，必须考虑隐私、权限、删除、审计和最小化采集
+
+  Agent 设计边界：
+  - 任务调度 Agent：编排上传、解析、拆题、校对、音频生成流程
+  - 文档解析 Agent：判断文件类型，调用 OCR 或文本提取
+  - 题目结构化 Agent：拆分题号、题干、选项、题型、材料、小题
+  - 公式朗读 Agent：生成公式朗读文本，必须支持人工校对
+  - 听题稿生成 Agent：生成适合听觉理解的文本
+  - 风险检查 Agent：标记 OCR 低置信度、公式、图表、选项缺失、答案泄露等风险
+  - 音频生成 Agent：仅对已校对题目生成音频
+  - 学习反馈 Agent：基于答题记录生成学习反馈，建议放在第二阶段
+
+rules:
+  proposal:
+    - 必须说明本次 change 的目标、用户价值、范围和不做什么
+    - 必须区分 MVP 范围、V1 增强范围和暂不做范围
+    - 必须说明对视力障碍学生的价值
+    - 必须说明 Agent 的作用边界
+    - 必须包含风险和回滚方案
+    - 不允许把所有功能一次性塞进一个不可落地的大 change
+
+  specs:
+    - 必须使用 Requirement 和 Scenario 描述需求
+    - Scenario 必须使用 Given/When/Then 风格
+    - 必须覆盖学生、老师、家长三个角色
+    - 必须覆盖无障碍场景，包括键盘操作和屏幕阅读器
+    - 涉及 AI、OCR、Agent、TTS 的需求必须包含失败场景
+    - 涉及做题模式的需求必须明确不得泄露答案和解析
+    - 涉及音频生成的需求必须明确只有已校对题目才能生成正式音频
+
+  design:
+    - 必须说明前端、后端、Agent 工作流、OCR、TTS、存储、任务队列之间的关系
+    - 必须说明异步任务状态流转
+    - 必须说明人工校对如何阻断未确认内容进入音频生成
+    - 必须说明公式朗读如何存储、校对和试听
+    - 必须说明未成年人数据保护、权限控制和审计日志
+    - 必须说明失败重试和人工接管机制
+
+  tasks:
+    - 任务必须拆到可以独立实现和验证
+    - 每个任务必须对应代码、测试或文档变更
+    - 必须包含测试任务
+    - 必须包含无障碍验收任务
+    - 必须包含 Agent 风险检查验收任务
+    - 必须包含人工校对拦截音频生成的验收任务

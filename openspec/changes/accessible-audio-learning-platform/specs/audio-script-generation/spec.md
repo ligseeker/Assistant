@@ -1,60 +1,67 @@
 ## ADDED Requirements
 
-### Requirement: Question script template
-The system SHALL generate audio scripts using standardized templates for each question type.
+### Requirement: 听题稿生成
 
-#### Scenario: Single choice script
-- **WHEN** system generates script for a single choice question
-- **THEN** output includes "第 N 题，单项选择题"，followed by stem, each option prefixed with "选项 X：", and "请选择 A、B、C 或 D"
+系统 SHALL 将结构化题目转化为适合听觉理解的听题稿文本。
 
-#### Scenario: Fill-in-the-blank script
-- **WHEN** system generates script for a fill-in-the-blank question
-- **THEN** output includes "填空题"，followed by stem with blanks converted to "等于多少" or similar prompts, and "请填写答案"
+#### Scenario: 生成单选题听题稿
 
-#### Scenario: True/false script
-- **WHEN** system generates script for a true/false question
-- **THEN** output includes "判断题"，followed by stem, and "请判断正确或错误"
+- **WHEN** 系统处理一道单选题，题干为"下列各式中，正确的是哪一项？"，选项为 A、B、C、D
+- **THEN** 系统生成听题稿："第 1 题，单项选择题。题目：下列各式中，正确的是哪一项？选项 A：... 选项 B：... 选项 C：... 选项 D：... 请选择 A、B、C 或 D。"
 
-### Requirement: Formula integration in scripts
-The system SHALL replace formula notation in scripts with spoken text.
+#### Scenario: 生成填空题听题稿
 
-#### Scenario: Formula in stem
-- **WHEN** question stem contains a formula
-- **THEN** system replaces formula with its spoken text version from formula-reading module
+- **WHEN** 系统处理一道填空题，题干为"若 x + 3 = 8，则 x = ______。"
+- **THEN** 系统生成听题稿："填空题。题目：若 x 加 3 等于 8，则 x 等于多少？请填写答案。"
 
-#### Scenario: Formula in options
-- **WHEN** answer options contain formulas
-- **THEN** system replaces each formula with spoken text while preserving option structure
+#### Scenario: 生成判断题听题稿
 
-### Requirement: Answer and explanation exclusion
-The system SHALL exclude answers and explanations from scripts in exam mode.
+- **WHEN** 系统处理一道判断题，题干为"三角形内角和等于 180 度。"
+- **THEN** 系统生成听题稿："判断题。题目：三角形内角和等于 180 度。请判断正确或错误。"
 
-#### Scenario: Answer region detection
-- **WHEN** document contains answer or explanation sections
-- **THEN** system identifies and excludes them from the audio script
+### Requirement: 听题稿不泄露答案
 
-#### Scenario: Answer leak prevention
-- **WHEN** generating script in exam/practice mode
-- **THEN** system verifies no answer content appears in the script
+系统 SHALL 确保听题稿中不包含答案、解析或解题提示。
 
-### Requirement: Script versioning
-The system SHALL maintain version history for audio scripts.
+#### Scenario: 检测到答案内容
 
-#### Scenario: Script creation
-- **WHEN** system first generates a script for a question
-- **THEN** it creates version 1 with timestamp
+- **WHEN** 系统生成听题稿时检测到题目中包含"答案：C""解析：..."等内容
+- **THEN** 系统自动移除答案和解析内容，生成风险标记，提示"检测到答案内容，已自动移除，请确认"
 
-#### Scenario: Script modification
-- **WHEN** teacher edits a script during review
-- **THEN** system increments version number and records reviewer and timestamp
+#### Scenario: 检测到解题提示
 
-### Requirement: Reading comprehension script handling
-The system SHALL handle reading comprehension passages with appropriate segmentation.
+- **WHEN** 系统生成听题稿时检测到题目中包含"提示：""解题思路："等内容
+- **THEN** 系统自动移除提示内容，生成风险标记，提示"检测到解题提示，已自动移除，请确认"
 
-#### Scenario: Long passage segmentation
-- **WHEN** reading passage exceeds comfortable listening length
-- **THEN** system segments it into paragraphs with clear markers
+### Requirement: 听题稿校对
 
-#### Scenario: Sub-question scripts
-- **WHEN** generating scripts for sub-questions of reading comprehension
-- **THEN** system includes reference to the passage material
+系统 SHALL 支持老师和家长对听题稿进行校对和修改。
+
+#### Scenario: 查看看题稿
+
+- **WHEN** 老师进入校对页面查看某道题
+- **THEN** 系统显示该题的听题稿文本，支持编辑修改
+
+#### Scenario: 修改听题稿
+
+- **WHEN** 老师发现听题稿表述不清晰，修改为更易理解的表达
+- **THEN** 系统保存修改，更新听题稿记录，记录修改历史
+
+#### Scenario: 确认听题稿
+
+- **WHEN** 老师确认听题稿正确，点击"确认"按钮
+- **THEN** 系统将听题稿 `review_status` 改为 `confirmed`，记录确认人和确认时间
+
+### Requirement: 听题稿生成失败处理
+
+系统 SHALL 在听题稿生成失败时提供明确的错误提示和人工接管机制。
+
+#### Scenario: LLM 生成失败
+
+- **WHEN** 系统调用 LLM 生成听题稿时发生错误
+- **THEN** 系统记录错误日志，标记该题听题稿为"生成失败"，提示老师手动输入听题稿
+
+#### Scenario: 人工手动输入听题稿
+
+- **WHEN** 老师点击"手动输入"按钮
+- **THEN** 系统提供文本编辑框，允许老师手动输入听题稿内容

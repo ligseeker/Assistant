@@ -1,60 +1,105 @@
 ## ADDED Requirements
 
-### Requirement: Automatic answer saving
-The system SHALL automatically save student answers and activity data.
+### Requirement: 答题记录保存
 
-#### Scenario: Save on answer
-- **WHEN** student confirms an answer
-- **THEN** system saves answer content, timestamp, and question ID
+系统 SHALL 保存学生的所有答题过程和结果。
 
-#### Scenario: Save playback data
-- **WHEN** student plays a question audio
-- **THEN** system increments play count for that question
+#### Scenario: 保存答案
 
-#### Scenario: Save navigation data
-- **WHEN** student skips or marks a question as unknown
-- **THEN** system records the skip/unknown status
+- **WHEN** 学生确认某道题的答案
+- **THEN** 系统记录：学生 ID、试卷 ID、题目 ID、答案内容、提交时间
 
-### Requirement: Answer record data model
-The system SHALL store comprehensive answer records per student per question.
+#### Scenario: 保存播放记录
 
-#### Scenario: Complete record fields
-- **WHEN** student submits a practice
-- **THEN** system stores: student_id, paper_id, question_id, answer, is_submitted, play_count, duration_seconds, marked_unknown, submitted_at
+- **WHEN** 学生播放某道题的音频
+- **THEN** 系统记录该题的播放次数增加 1
 
-### Requirement: Teacher/parent viewing
-The system SHALL allow teachers and parents to view student answer records.
+#### Scenario: 保存跳过记录
 
-#### Scenario: View completion status
-- **WHEN** teacher opens a student's practice record
-- **THEN** system shows total questions, answered count, skipped count, and completion rate
+- **WHEN** 学生跳过某道题
+- **THEN** 系统记录该题被跳过
 
-#### Scenario: View per-question details
-- **WHEN** teacher clicks on a specific question
-- **THEN** system shows student's answer, play count, time spent, and whether it was skipped
+#### Scenario: 保存标记记录
 
-### Requirement: Analytics and insights
-The system SHALL provide analysis of student performance.
+- **WHEN** 学生标记某道题为"不会"
+- **THEN** 系统记录该题被标记为不会
 
-#### Scenario: Frequently replayed questions
-- **WHEN** teacher views analytics
-- **THEN** system highlights questions with highest replay counts as potential difficulty areas
+#### Scenario: 保存答题时长
 
-#### Scenario: Error pattern identification
-- **WHEN** teacher views wrong answer analysis
-- **THEN** system groups errors by question type and topic
+- **WHEN** 学生从进入某题到提交答案
+- **THEN** 系统记录该题的答题时长（秒）
 
-#### Scenario: Time analysis
-- **WHEN** teacher views time analysis
-- **THEN** system shows average time per question and flags unusually long/short durations
+### Requirement: 学生查看答题记录
 
-### Requirement: Practice submission
-The system SHALL support formal submission of practice sessions.
+系统 SHALL 支持学生查看自己的答题记录。
 
-#### Scenario: Submit practice
-- **WHEN** student presses Ctrl+Enter or clicks submit
-- **THEN** system confirms submission, marks practice as completed, and shows summary
+#### Scenario: 查看答题记录
 
-#### Scenario: Auto-save on exit
-- **WHEN** student exits without submitting
-- **THEN** system saves progress and marks practice as in-progress for later resumption
+- **WHEN** 学生提交试卷后查看答题记录
+- **THEN** 系统显示每道题的答案、是否作答、播放次数、是否跳过、是否标记不会
+
+### Requirement: 老师查看学生答题记录
+
+系统 SHALL 支持老师查看自己班级学生的答题记录。
+
+#### Scenario: 查看学生答题情况
+
+- **WHEN** 老师点击某份试卷的"查看答题记录"按钮
+- **THEN** 系统显示所有学生的答题情况，包含完成率、正确率、每题答案
+
+#### Scenario: 查看高频重复题目
+
+- **WHEN** 老师查看某份试卷的答题统计
+- **THEN** 系统显示播放次数最多的题目列表，帮助老师发现学生理解困难的题目
+
+#### Scenario: 查看跳过题目
+
+- **WHEN** 老师查看某份试卷的答题统计
+- **THEN** 系统显示被跳过次数最多的题目列表
+
+#### Scenario: 查看标记不会的题目
+
+- **WHEN** 老师查看某份试卷的答题统计
+- **THEN** 系统显示被标记为"不会"次数最多的题目列表
+
+### Requirement: 家长查看孩子答题记录
+
+系统 SHALL 支持家长查看自己孩子的答题记录。
+
+#### Scenario: 查看孩子答题情况
+
+- **WHEN** 家长点击某份试卷的"查看答题记录"按钮
+- **THEN** 系统显示孩子的答题情况，包含完成状态、每题答案、播放次数
+
+### Requirement: 答题记录权限隔离
+
+系统 SHALL 确保答题记录的访问权限隔离。
+
+#### Scenario: 学生查看他人记录
+
+- **WHEN** 学生 A 尝试查看学生 B 的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+#### Scenario: 老师查看非关联学生记录
+
+- **WHEN** 老师 A 尝试查看非自己班级学生的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+#### Scenario: 家长查看他人孩子记录
+
+- **WHEN** 家长 A 尝试查看家长 B 的孩子的答题记录
+- **THEN** 系统拒绝访问，返回 403 权限不足错误
+
+### Requirement: 答题记录删除
+
+系统 SHALL 支持删除答题记录。
+
+#### Scenario: 老师删除答题记录
+
+- **WHEN** 老师点击某份试卷的"删除答题记录"按钮
+- **THEN** 系统删除该试卷所有学生的答题记录，记录删除日志
+
+#### Scenario: 家长删除孩子答题记录
+
+- **WHEN** 家长点击"删除答题记录"按钮
+- **THEN** 系统删除孩子的答题记录，记录删除日志

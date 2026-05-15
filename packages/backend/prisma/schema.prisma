@@ -1,0 +1,316 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  student
+  teacher
+  parent
+}
+
+enum PaperStatus {
+  uploaded
+  parsing
+  structuring
+  formula_processing
+  script_generating
+  risk_checking
+  waiting_review
+  generating_audio
+  completed
+  processing_failed
+}
+
+enum QuestionType {
+  single_choice
+  multiple_choice
+  true_false
+  fill_in_blank
+  short_answer
+  calculation
+  reading_comprehension
+  essay
+}
+
+enum ReviewStatus {
+  pending
+  flagged
+  confirmed
+  rejected
+  skipped
+}
+
+enum RiskType {
+  ocr_low_confidence
+  formula_detected
+  options_incomplete
+  answer_leak_risk
+  image_question_detected
+  table_detected
+}
+
+enum TaskType {
+  parse_document
+  structure_questions
+  process_formulas
+  generate_script
+  check_risks
+  generate_audio
+  merge_audio
+}
+
+enum TaskStatus {
+  pending
+  processing
+  completed
+  failed
+  timeout
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  role          UserRole
+  studentCode   String?   @unique
+  classId       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  parentLinks       ParentStudentLink[] @relation("Parent")
+  studentLinks      ParentStudentLink[] @relation("Student")
+  papers            Paper[]
+  reviewLogs        ReviewLog[]
+  answerRecords     AnswerRecord[]
+  auditLogs         AuditLog[]          @relation("Actor")
+
+  @@index([role])
+  @@index([classId])
+}
+
+model ParentStudentLink {
+  id        String   @id @default(uuid())
+  parentId  String
+  studentId String
+  createdAt DateTime @default(now())
+
+  parent  User @relation("Parent", fields: [parentId], references: [id], onDelete: Cascade)
+  student User @relation("Student", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+  @@index([parentId])
+  @@index([studentId])
+}
+
+model Paper {
+  id            String      @id @default(uuid())
+  title         String
+  subject       String?
+  grade         String?
+  fileName      String
+  fileType      String
+  fileSize      Int
+  pageCount     Int?
+  ocrConfidence Float?
+  status        PaperStatus @default(uploaded)
+  createdById   String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  createdBy   User          @relation(fields: [createdById], references: [id])
+  questions   Question[]
+  agentTasks  AgentTask[]
+  riskFlags   RiskFlag[]
+  reviewLogs  ReviewLog[]
+  audioFiles  AudioFile[]
+  answerRecords AnswerRecord[]
+
+  @@index([createdById])
+  @@index([status])
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  paperId       String
+  questionNo    String
+  type          QuestionType
+  stem          String
+  reviewStatus  ReviewStatus @default(pending)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  paper         Paper         @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  options       QuestionOption[]
+  formulas      Formula[]
+  audioScripts  AudioScript[]
+  audioFiles    AudioFile[]
+  answerRecords AnswerRecord[]
+  riskFlags     RiskFlag[]
+
+  @@index([paperId])
+  @@index([reviewStatus])
+}
+
+model QuestionOption {
+  id          String   @id @default(uuid())
+  questionId  String
+  label       String
+  content     String
+  createdAt   DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model Formula {
+  id              String       @id @default(uuid())
+  questionId      String
+  originalLatex   String?
+  simpleReading   String?
+  detailedReading String?
+  reviewStatus    ReviewStatus @default(pending)
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@index([reviewStatus])
+}
+
+model AudioScript {
+  id          String       @id @default(uuid())
+  questionId  String
+  content     String
+  version     Int          @default(1)
+  reviewStatus ReviewStatus @default(pending)
+  reviewedBy  String?
+  reviewedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model AudioFile {
+  id          String   @id @default(uuid())
+  questionId  String?
+  paperId     String?
+  audioType   String
+  fileUrl      String
+  duration    Int?
+  voice       String?
+  speed       Float?
+  createdAt   DateTime @default(now())
+
+  question  Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  paper     Paper?    @relation(fields: [paperId], references: [id], onDelete: SetNull)
+
+  @@index([questionId])
+  @@index([paperId])
+}
+
+model AnswerRecord {
+  id              String    @id @default(uuid())
+  studentId       String
+  paperId         String
+  questionId      String
+  answer          String?
+  isSubmitted     Boolean   @default(false)
+  playCount       Int       @default(0)
+  durationSeconds Int       @default(0)
+  markedUnknown   Boolean   @default(false)
+  skipped         Boolean   @default(false)
+  submittedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  student  User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  paper    Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, paperId, questionId])
+  @@index([studentId])
+  @@index([paperId])
+  @@index([questionId])
+}
+
+model AgentTask {
+  id          String      @id @default(uuid())
+  paperId     String
+  taskType    TaskType
+  status      TaskStatus  @default(pending)
+  currentStep String?
+  errorMessage String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  paper Paper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@index([paperId])
+  @@index([status])
+}
+
+model RiskFlag {
+  id          String    @id @default(uuid())
+  paperId     String
+  questionId  String?
+  riskType    RiskType
+  description String
+  resolved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  paper    Paper     @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([paperId])
+  @@index([questionId])
+  @@index([resolved])
+}
+
+model ReviewLog {
+  id          String   @id @default(uuid())
+  paperId     String
+  questionId  String?
+  reviewerId  String
+  action      String
+  oldValue    String?
+  newValue    String?
+  createdAt   DateTime @default(now())
+
+  paper    Paper  @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  reviewer User   @relation(fields: [reviewerId], references: [id])
+
+  @@index([paperId])
+  @@index([reviewerId])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorId     String
+  action      String
+  targetType  String
+  targetId    String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  actor User @relation("Actor", fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
